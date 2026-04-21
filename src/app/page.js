@@ -1,66 +1,117 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from 'next/link';
+import { createClient } from '@/lib/supabase/server';
+import PostCard from '@/components/PostCard';
 
-export default function Home() {
+export const metadata = {
+  title: 'HivonBlog — AI-Powered Blogging Platform',
+  description:
+    'Discover insightful articles with AI-generated summaries. Write, share, and engage with a community of thinkers.',
+};
+
+export default async function HomePage() {
+  let posts = [];
+
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from('posts')
+      .select('*, author:users!posts_author_id_fkey(id, name, avatar_url)')
+      .order('created_at', { ascending: false })
+      .limit(6);
+    posts = data || [];
+  } catch (error) {
+    // Supabase not configured yet — show page without posts
+    console.warn('Could not fetch posts:', error.message);
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="page-wrapper">
+      {/* Hero Section */}
+      <section className="hero container">
+        <div className="hero-glow"></div>
+        <div className="hero-badge">✨ AI-Powered Summaries</div>
+        <h1 className="hero-title">
+          Where Ideas Come
+          <br />
+          <span className="hero-title-gradient">To Life</span>
+        </h1>
+        <p className="hero-subtitle">
+          A modern blogging platform powered by AI. Write compelling articles,
+          get intelligent summaries, and connect with readers worldwide.
+        </p>
+        <div className="hero-actions">
+          <Link href="/blog" className="btn btn-primary btn-lg" id="hero-explore">
+            Explore Posts →
+          </Link>
+          <Link href="/auth/signup" className="btn btn-secondary btn-lg" id="hero-signup">
+            Start Writing
+          </Link>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Latest Posts */}
+      {posts && posts.length > 0 && (
+        <section className="container" style={{ marginTop: '4rem' }}>
+          <h2 style={{ textAlign: 'center', marginBottom: '2rem' }}>
+            Latest Posts
+          </h2>
+          <div className="posts-grid">
+            {posts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
+          <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+            <Link href="/blog" className="btn btn-secondary" id="view-all-posts">
+              View All Posts →
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* Features Section */}
+      <section className="container" style={{ marginTop: '5rem' }}>
+        <h2 style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+          Why <span className="hero-title-gradient">HivonBlog</span>?
+        </h2>
+        <div className="posts-grid">
+          <div className="card" style={{ cursor: 'default' }}>
+            <div className="card-body" style={{ textAlign: 'center', padding: '2rem' }}>
+              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🤖</div>
+              <h3 className="card-title" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
+                AI Summaries
+              </h3>
+              <p className="card-summary">
+                Every post gets an intelligent ~200-word summary generated by Google Gemini AI,
+                making it easy to browse and discover content.
+              </p>
+            </div>
+          </div>
+          <div className="card" style={{ cursor: 'default' }}>
+            <div className="card-body" style={{ textAlign: 'center', padding: '2rem' }}>
+              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>🔐</div>
+              <h3 className="card-title" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
+                Role-Based Access
+              </h3>
+              <p className="card-summary">
+                Three distinct roles — Admin, Author, and Viewer — with granular permissions
+                enforced at both server and database levels.
+              </p>
+            </div>
+          </div>
+          <div className="card" style={{ cursor: 'default' }}>
+            <div className="card-body" style={{ textAlign: 'center', padding: '2rem' }}>
+              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>⚡</div>
+              <h3 className="card-title" style={{ justifyContent: 'center', marginBottom: '0.5rem' }}>
+                Blazing Fast
+              </h3>
+              <p className="card-summary">
+                Built with Next.js Server Components for instant page loads, SEO optimization,
+                and a premium user experience.
+              </p>
+            </div>
+          </div>
         </div>
-      </main>
+      </section>
     </div>
   );
 }
